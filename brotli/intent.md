@@ -1,0 +1,1 @@
+Operation request: add support for brotli (de)compression (gchq/CyberChef#914): Brotli Decompress and Brotli Compress (quality option, default 11) operations in the Compression category, working in the browser build

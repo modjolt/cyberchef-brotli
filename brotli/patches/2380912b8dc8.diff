@@ -1,0 +1,290 @@
+diff --git a/package-lock.json b/package-lock.json
+index ccc857fa8976c96061ab492d93e893b0ecc0f2da..81df2f5a7de4e4a7edeb49cd0970744cf6f28f49 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -26,6 +26,7 @@
+         "bootstrap": "4.6.2",
+         "bootstrap-colorpicker": "^3.4.0",
+         "bootstrap-material-design": "^4.1.3",
++        "brotli-compress": "^2.2.2",
+         "browserify-zlib": "^0.2.0",
+         "bson": "^7.3.4",
+         "buffer": "^6.0.3",
+@@ -6907,6 +6908,27 @@
+       "integrity": "sha512-cKV8tMCEpQs4hK/ik71d6LrPOnpkpGBR0wzxqr68g2m/LB2GxVYQroAjMJZRVM1Y4BCjCKc3vAamxSzOY2RP+w==",
+       "license": "MIT"
+     },
++    "node_modules/brotli-compress": {
++      "version": "2.2.2",
++      "resolved": "https://registry.npmjs.org/brotli-compress/-/brotli-compress-2.2.2.tgz",
++      "integrity": "sha512-M9w2FFVdFVWFXijMr8n5kRoDM4H+8xT7oXoX7oAvC1aT5WSfVvCWMFXK5Lcf84//dSLoxsQ42EB7VaRnNlUbkA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "brotli-wasm-custom-dictionary": "3.1.1"
++      },
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/brotli-wasm-custom-dictionary": {
++      "version": "3.1.1",
++      "resolved": "https://registry.npmjs.org/brotli-wasm-custom-dictionary/-/brotli-wasm-custom-dictionary-3.1.1.tgz",
++      "integrity": "sha512-da41Xo5rtjRuw5Mkz9NiYu4cuCvvR94maPwViAfP0LbI6bIc2TL7bkNfX9NM/2Jjb0JlBI7MU0DU06KnOnhgCA==",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=v18.0.0"
++      }
++    },
+     "node_modules/browser-stdout": {
+       "version": "1.3.1",
+       "resolved": "https://registry.npmjs.org/browser-stdout/-/browser-stdout-1.3.1.tgz",
+diff --git a/package.json b/package.json
+index b45606dbe04e64786bb772a3b595d66a12593f7e..e440ba034ed8a690430fc406df911b9b1be7cba2 100644
+--- a/package.json
++++ b/package.json
+@@ -111,6 +111,7 @@
+     "bootstrap": "4.6.2",
+     "bootstrap-colorpicker": "^3.4.0",
+     "bootstrap-material-design": "^4.1.3",
++    "brotli-compress": "^2.2.2",
+     "browserify-zlib": "^0.2.0",
+     "bson": "^7.3.4",
+     "buffer": "^6.0.3",
+diff --git a/src/core/config/Categories.json b/src/core/config/Categories.json
+index 079c7fe9628054dcb11a4f5017b2ee000364c7ab..500b620d0ffaac8f5db22e757eeae8e9a7df0ae1 100644
+--- a/src/core/config/Categories.json
++++ b/src/core/config/Categories.json
+@@ -427,6 +427,8 @@
+             "Unzip",
+             "Bzip2 Decompress",
+             "Bzip2 Compress",
++            "Brotli Decompress",
++            "Brotli Compress",
+             "Tar",
+             "Untar",
+             "LZString Decompress",
+diff --git a/src/core/operations/BrotliCompress.mjs b/src/core/operations/BrotliCompress.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0ed1dd010f3cd2f0acd8418f50d390042e173179
+--- /dev/null
++++ b/src/core/operations/BrotliCompress.mjs
+@@ -0,0 +1,60 @@
++/**
++ * @author ModJolt, after gchq/CyberChef#2833 by sylvesterkaczmarek
++ * @license Apache-2.0
++ */
++
++import {compress} from "brotli-compress";
++import Operation from "../Operation.mjs";
++import OperationError from "../errors/OperationError.mjs";
++import {isWorkerEnvironment} from "../Utils.mjs";
++
++/**
++ * Brotli Compress operation
++ */
++class BrotliCompress extends Operation {
++
++    /**
++     * BrotliCompress constructor
++     */
++    constructor() {
++        super();
++
++        this.name = "Brotli Compress";
++        this.module = "Brotli";
++        this.description = "Compresses data with the Brotli algorithm (RFC 7932), as used by the <code>br</code> HTTP content encoding.<br><br>Quality ranges from 0 (fastest) to 11 (smallest output, slowest).";
++        this.infoURL = "https://wikipedia.org/wiki/Brotli";
++        this.inputType = "ArrayBuffer";
++        this.outputType = "ArrayBuffer";
++        this.args = [
++            {
++                name: "Quality",
++                type: "number",
++                value: 11,
++                integer: true,
++                min: 0,
++                max: 11
++            }
++        ];
++    }
++
++    /**
++     * @param {ArrayBuffer} input
++     * @param {Object[]} args
++     * @returns {ArrayBuffer}
++     */
++    async run(input, args) {
++        const [quality] = args;
++        if (isWorkerEnvironment()) self.sendStatusMessage("Compressing data with Brotli...");
++
++        let output;
++        try {
++            output = await compress(new Uint8Array(input), {quality: quality});
++        } catch (err) {
++            throw new OperationError(`Unable to compress data with Brotli: ${err.message || err}`);
++        }
++        return output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength);
++    }
++
++}
++
++export default BrotliCompress;
+diff --git a/src/core/operations/BrotliDecompress.mjs b/src/core/operations/BrotliDecompress.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce2d0f80f962510c40ff4ae32a9fa10c52a7b7de
+--- /dev/null
++++ b/src/core/operations/BrotliDecompress.mjs
+@@ -0,0 +1,50 @@
++/**
++ * @author ModJolt, after gchq/CyberChef#2833 by sylvesterkaczmarek
++ * @license Apache-2.0
++ */
++
++import {decompress} from "brotli-compress";
++import Operation from "../Operation.mjs";
++import OperationError from "../errors/OperationError.mjs";
++import {isWorkerEnvironment} from "../Utils.mjs";
++
++/**
++ * Brotli Decompress operation
++ */
++class BrotliDecompress extends Operation {
++
++    /**
++     * BrotliDecompress constructor
++     */
++    constructor() {
++        super();
++
++        this.name = "Brotli Decompress";
++        this.module = "Brotli";
++        this.description = "Decompresses data that was compressed with the Brotli algorithm (RFC 7932), as used by the <code>br</code> HTTP content encoding.";
++        this.infoURL = "https://wikipedia.org/wiki/Brotli";
++        this.inputType = "ArrayBuffer";
++        this.outputType = "ArrayBuffer";
++        this.args = [];
++    }
++
++    /**
++     * @param {ArrayBuffer} input
++     * @param {Object[]} args
++     * @returns {ArrayBuffer}
++     */
++    async run(input, args) {
++        if (isWorkerEnvironment()) self.sendStatusMessage("Decompressing Brotli data...");
++
++        let output;
++        try {
++            output = await decompress(new Uint8Array(input));
++        } catch (err) {
++            throw new OperationError("Unable to decompress Brotli data. It may not be valid Brotli, or it may be incomplete.");
++        }
++        return output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength);
++    }
++
++}
++
++export default BrotliDecompress;
+diff --git a/tests/operations/tests/Brotli.mjs b/tests/operations/tests/Brotli.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e9284d85fdf8489e015e690e693085c7cbf4920
+--- /dev/null
++++ b/tests/operations/tests/Brotli.mjs
+@@ -0,0 +1,97 @@
++/**
++ * Brotli Compress and Brotli Decompress tests.
++ *
++ * Known streams were made with Node.js zlib.brotliCompressSync (quality 11).
++ *
++ * @author ModJolt, after gchq/CyberChef#2833 by sylvesterkaczmarek
++ * @license Apache-2.0
++ */
++
++import TestRegister from "../../lib/TestRegister.mjs";
++
++const TEXT = "Brotli in CyberChef: ünïcödé ✓ 日本語 🚀\n".repeat(3);
++
++TestRegister.addTests([
++    {
++        name: "Brotli Decompress: known stream (UTF-8 text)",
++        input: "1b9b00f81d09362e760d468722adb7aea4972c7a6ab8f966b799a2095d339b2c699212878fe13a29b51aa21d624aae898105b0592a182968f872ddf307acd15bdcb32b",
++        expectedOutput: TEXT,
++        recipeConfig: [
++            {op: "From Hex", args: ["None"]},
++            {op: "Brotli Decompress", args: []}
++        ]
++    },
++    {
++        name: "Brotli Decompress: empty stream",
++        input: "3b",
++        expectedOutput: "",
++        recipeConfig: [
++            {op: "From Hex", args: ["None"]},
++            {op: "Brotli Decompress", args: []}
++        ]
++    },
++    {
++        name: "Brotli Decompress: invalid data",
++        input: "00010203",
++        expectedOutput: "Unable to decompress Brotli data. It may not be valid Brotli, or it may be incomplete.",
++        recipeConfig: [
++            {op: "From Hex", args: ["None"]},
++            {op: "Brotli Decompress", args: []}
++        ]
++    },
++    {
++        name: "Brotli Decompress: truncated stream",
++        input: "1b9b00f81d09362e760d468722adb7aea4972c7a6ab8f966b799a2095d339b2c",
++        expectedOutput: "Unable to decompress Brotli data. It may not be valid Brotli, or it may be incomplete.",
++        recipeConfig: [
++            {op: "From Hex", args: ["None"]},
++            {op: "Brotli Decompress", args: []}
++        ]
++    },
++    {
++        name: "Brotli: quality 11 round trip",
++        input: TEXT,
++        expectedOutput: TEXT,
++        recipeConfig: [
++            {op: "Brotli Compress", args: [11]},
++            {op: "Brotli Decompress", args: []}
++        ]
++    },
++    {
++        name: "Brotli: quality 0 round trip",
++        input: TEXT,
++        expectedOutput: TEXT,
++        recipeConfig: [
++            {op: "Brotli Compress", args: [0]},
++            {op: "Brotli Decompress", args: []}
++        ]
++    },
++    {
++        name: "Brotli: empty round trip",
++        input: "",
++        expectedOutput: "",
++        recipeConfig: [
++            {op: "Brotli Compress", args: [11]},
++            {op: "Brotli Decompress", args: []}
++        ]
++    },
++    {
++        name: "Brotli: binary round trip",
++        input: "00010203fcfdfeff00ff80",
++        expectedOutput: "00010203fcfdfeff00ff80",
++        recipeConfig: [
++            {op: "From Hex", args: ["None"]},
++            {op: "Brotli Compress", args: [6]},
++            {op: "Brotli Decompress", args: []},
++            {op: "To Hex", args: ["None", 0]}
++        ]
++    },
++    {
++        name: "Brotli Compress: quality above 11 is refused",
++        input: "abc",
++        expectedOutput: "Quality must be less than or equal to 11.",
++        recipeConfig: [
++            {op: "Brotli Compress", args: [12]}
++        ]
++    }
++]);
