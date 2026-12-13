@@ -1,0 +1,28 @@
+# CyberChef: Brotli compress and decompress
+
+> **Official ModJolt catalog mod.**
+
+**Brotli Decompress** and **Brotli Compress** operations in [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, in the Compression category and the search box.
+
+![CyberChef decompressing Brotli data with the new operation](images/decompress-issue-example.png)
+
+## Try this mod
+
+Paste this into Claude Code on your Mac:
+
+```text
+Give me gchq/CyberChef with this exact mod: https://github.com/modjolt/cyberchef-brotli/tree/7048fe45c5d9ae1d584e832d5e1688b63be53cb1/collapsible-groups and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.3.0-rc.23 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is d61b5f0a4ea73868d3a0e43f57cf1e1f7023357aa31bf9c51152476cabd07a4c. Use a fresh copy of the CyberChef version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+```
+
+This link is pinned to one exact version (commit `7048fe45c5d9ae1d584e832d5e1688b63be53cb1`); this page can change, the pinned files can't.
+
+**Before you paste it:**
+- Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
+- It needs Claude Code on an Apple-silicon Mac, Node.js 24 (CyberChef requires it), git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), Google Chrome and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
+- Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
+
+**What it does and doesn't do:** Brotli Decompress, and Brotli Compress with Quality 0–11, running in the browser. The Brotli code (`brotli-compress`, Apache-2.0, WebAssembly) is a separate module loaded only the first time a Brotli operation runs (about 620 KB compressed), so nothing else gets heavier. Gzip, Zlib, Base64 and SHA2 give exactly the stock outputs. No window-size option, no custom dictionaries. Verified on v11.7.0 only; CyberChef needs Node.js 24 to build. It changes your own local copy of CyberChef, not gchq.github.io/CyberChef. The upstream path is [CyberChef#2833](https://github.com/gchq/CyberChef/pull/2833); it answers [CyberChef#914](https://github.com/gchq/CyberChef/issues/914).
+
+**[What it changes, its checks and evidence →](brotli/README.md)** · Problems with this mod: open an issue here (no tokens, private URLs or credentials). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
+
+Made with [ModJolt](https://github.com/modjolt/modjolt): *Don't rebuild it. Make it yours.* Independent mod, not endorsed by the CyberChef project or GCHQ; the code change follows CyberChef's Apache-2.0 licence ([UPSTREAM-LICENSE](brotli/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
