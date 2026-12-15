@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the CyberChef project or GCHQ.
 
-**Not a Mac install.** The app runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
 
 ![CyberChef decompressing Brotli data with the new operation](images/decompress-issue-example.png)
 
@@ -19,7 +19,7 @@
 /plugin install modjolt --marketplace modjolt/modjolt
 ```
 
-**2.** On Linux, paste. On a Mac, this does not produce a running app.
+**2.** Paste:
 
 ```text
 Give me gchq/CyberChef with this exact mod: https://github.com/modjolt/cyberchef-brotli/tree/7048fe45c5d9ae1d584e832d5e1688b63be53cb1/brotli and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the CyberChef version the mod names. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
@@ -39,8 +39,8 @@ Brotli Decompress, and Brotli Compress with Quality 0–11, running in the brows
 
 | | Application runtime | Check record |
 |---|---|---|
-| macOS | Not supported. | Not recorded. Not run in the Mac Linux VM either. |
-| Linux | The app runs on Linux. | 2026-12-13, Debian 13 virtual machine, not hardware. Code: CyberChef v11.7.0, mod tree `7048fe45c5d9ae1d584e832d5e1688b63be53cb1`. Evidence: `brotli/images/decompress-issue-example.png` in that tree. Checks: `brotli-ops-work` and `other-ops-unchanged`. |
+| macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: CyberChef v11.7.0, mod tree `7048fe45c5d9ae1d584e832d5e1688b63be53cb1`. Evidence: `brotli/images/decompress-issue-example.png` in that tree. Checks: `brotli-ops-work` and `other-ops-unchanged`. |
 
 Checked with Node.js 24. Node.js 24 (CyberChef requires it). Builds the app before its checks.
 
