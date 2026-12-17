@@ -9,6 +9,8 @@
 
 ![CyberChef decompressing Brotli data with the new operation](images/decompress-issue-example.png)
 
+**Download it, ready to use:** [CyberChef 11.7.0 with Brotli, Zstandard and SVG rendering](https://github.com/modjolt/cyberchef-zstd/releases/tag/v11.7.0-1) (51 MB), with instructions. It works offline.
+
 **Brotli Decompress** and **Brotli Compress** operations in [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, in the Compression category and the search box.
 
 ## Install
