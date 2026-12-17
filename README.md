@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the CyberChef project or GCHQ.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 ![CyberChef decompressing Brotli data with the new operation](images/decompress-issue-example.png)
 
@@ -42,7 +42,7 @@ Brotli Decompress, and Brotli Compress with Quality 0–11, running in the brows
 | | Application runtime | Check record |
 |---|---|---|
 | macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
-| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: CyberChef v11.7.0, mod tree `7048fe45c5d9ae1d584e832d5e1688b63be53cb1`. Evidence: `brotli/images/decompress-issue-example.png` in that tree. Checks: `brotli-ops-work` and `other-ops-unchanged`. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine. Code: CyberChef v11.7.0, mod tree `7048fe45c5d9ae1d584e832d5e1688b63be53cb1`. Evidence: `brotli/images/decompress-issue-example.png` in that tree. Checks: `brotli-ops-work` and `other-ops-unchanged`. |
 
 Checked with Node.js 24. Node.js 24 (CyberChef requires it). Builds the app before its checks.
 
