@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by the CyberChef project or GCHQ.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
-
 ![CyberChef decompressing Brotli data with the new operation](images/decompress-issue-example.png)
 
 **Download it, ready to use:** [CyberChef 11.7.0 with Brotli, Zstandard and SVG rendering](https://github.com/modjolt/cyberchef-zstd/releases/tag/v11.7.0-1) (51 MB), with instructions. It works offline.
@@ -16,6 +14,8 @@
 **Asked for in** [CyberChef #914](https://github.com/gchq/CyberChef/issues/914) ([our answer](https://github.com/gchq/CyberChef/issues/914#issuecomment-7654742034)).
 
 ## Install
+
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 **1.** Once, in Claude Code:
 
