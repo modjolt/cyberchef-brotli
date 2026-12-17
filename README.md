@@ -13,6 +13,8 @@
 
 **Brotli Decompress** and **Brotli Compress** operations in [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, in the Compression category and the search box.
 
+**Asked for in** [CyberChef #914](https://github.com/gchq/CyberChef/issues/914) ([our answer](https://github.com/gchq/CyberChef/issues/914#issuecomment-7654742034)).
+
 ## Install
 
 **1.** Once, in Claude Code:
